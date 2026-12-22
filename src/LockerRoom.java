@@ -92,4 +92,52 @@ public class LockerRoom {
         }
         return sb.toString();
     }
+    public String where(String name) {
+        Locker locker = findLockerByStudentName(name);
+        if (locker == null) {
+            return "Error: " + name + " has no locker";
+        }
+        return name + ": locker " + locker.getNumber();
+    }
+
+    public String report() {
+        StringBuilder sb = new StringBuilder();
+        int occupiedCount = 0;
+        int freeVolume = 0;
+        int occupiedVolume = 0;
+        int bagsVolume = 0;
+        int emptyInOccupied = 0;
+
+        for (int i = 0; i < count; i++) {
+            Locker l = lockers[i];
+            if (l.isFree()) {
+                sb.append("Locker ").append(l.getNumber())
+                        .append(" (").append(l.getSize()).append("l): free");
+                freeVolume += l.getSize();
+            } else {
+                int bag = l.getOwner().getBagSize();
+                int empty = l.getEmptySpace();
+                sb.append("Locker ").append(l.getNumber())
+                        .append(" (").append(l.getSize()).append("l): ")
+                        .append(l.getOwner().getName()).append(", bag ")
+                        .append(bag).append("l, empty ")
+                        .append(empty).append("l");
+                occupiedCount++;
+                occupiedVolume += l.getSize();
+                bagsVolume += bag;
+                emptyInOccupied += empty;
+            }
+            sb.append(System.lineSeparator());
+        }
+
+        sb.append(System.lineSeparator());
+        sb.append("Occupied lockers: ").append(occupiedCount).append(" of ").append(count)
+                .append(System.lineSeparator());
+        sb.append("Free volume: ").append(freeVolume).append("l")
+                .append(System.lineSeparator());
+        sb.append("Occupied volume: ").append(occupiedVolume).append("l (bags ")
+                .append(bagsVolume).append("l, empty ").append(emptyInOccupied).append("l)");
+
+        return sb.toString();
+    }
 }

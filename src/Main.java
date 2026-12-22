@@ -50,8 +50,17 @@ public class Main {
                     System.out.println(room.take(words[1]));
                 }
                 case "status" -> System.out.println(room.status());
+                case "where" -> {
+                    if (words.length != 2) {
+                        System.out.println("Error: invalid where command");
+                        break;
+                    }
+                    System.out.println(room.where(words[1]));
+                }
+                case "report" -> System.out.println(room.report());
                 default -> System.out.println("Error: unknown command");
             }
         }
     }
+
 }
