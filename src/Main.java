@@ -2,53 +2,55 @@ import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
-        Scanner scanner = new Scanner(System.in);
-
-        if (!scanner.hasNext()) {
-            return;
-        }
-
-        int n;
-        try {
-            n = Integer.parseInt(scanner.next());
-        } catch (NumberFormatException e) {
-            System.out.println("Error: number of lockers must be an integer");
-            return;
-        }
-
-        if (n < 1) {
-            System.out.println("Error: number of lockers must be positive");
-            return;
-        }
-
-        Locker[] lockers = new Locker[n];
-        for (int i = 0; i < n; i++) {
-            if (!scanner.hasNext()) {
-                System.out.println("Error: not enough locker sizes");
-                return;
-            }
-            int size;
+        LockerRoom room = new LockerRoom(6);
+        int[] sizes = {10, 20, 20, 30, 50, 80};
+        for (int size : sizes) {
             try {
-                size = Integer.parseInt(scanner.next());
-            } catch (NumberFormatException e) {
-                System.out.println("Error: a locker size must be an integer");
-                return;
-            }
-
-            try {
-                lockers[i] = new Locker(i + 1, size);
-            } catch (IllegalArgumentException e) {
+                room.addLocker(size);
+            } catch (IllegalArgumentException | IllegalStateException e) {
                 System.out.println(e.getMessage());
-                return;
             }
         }
 
-        for (Locker l : lockers) {
-            if (l.isFree()) {
-                System.out.println("Locker " + l.getNumber() + " (" + l.getSize() + "l): free");
-            } else {
-                System.out.println("Locker " + l.getNumber() + " (" + l.getSize() + "l): "
-                        + l.getOwner().getName() + ", bag " + l.getOwner().getBagSize() + "l");
+        Scanner scanner = new Scanner(System.in);
+        while (scanner.hasNextLine()) {
+            String line = scanner.nextLine().trim();
+            if (line.isEmpty()) {
+                continue;
+            }
+            String[] words = line.split("\\s+");
+            String command = words[0];
+
+            switch (command) {
+                case "put" -> {
+                    if (words.length != 3) {
+                        System.out.println("Error: invalid put command");
+                        break;
+                    }
+                    String name = words[1];
+                    int size;
+                    try {
+                        size = Integer.parseInt(words[2]);
+                    } catch (NumberFormatException e) {
+                        System.out.println("Error: bag size must be an integer");
+                        break;
+                    }
+                    try {
+                        Student student = new Student(name, size);
+                        System.out.println(room.put(student));
+                    } catch (IllegalArgumentException | IllegalStateException e) {
+                        System.out.println(e.getMessage());
+                    }
+                }
+                case "take" -> {
+                    if (words.length != 2) {
+                        System.out.println("Error: invalid take command");
+                        break;
+                    }
+                    System.out.println(room.take(words[1]));
+                }
+                case "status" -> System.out.println(room.status());
+                default -> System.out.println("Error: unknown command");
             }
         }
     }
